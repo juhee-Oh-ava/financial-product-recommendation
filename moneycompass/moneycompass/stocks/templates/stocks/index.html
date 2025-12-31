@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<h4 class="fs-6 fw-bold">주식 뉴스</h4>
+<hr>
+<div class="container">
+  <div class="row">
+    <div id="news-list" class="news-list card col mt-5"></div>
+    <div id="news-detail" class="card col mt-5 d-none">
+      <div><h4 class="card-title mt-3 text-center detail-title"></h4></div>
+      <hr>
+      <img src="{% static 'img/sample.jpg' %}" class="card-img-top" alt="기사 이미지" style="height:20rem">
+      <div class="card-body">
+        <p class="card-text detail-date"></p>
+        <p class="card-text detail-description"></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+{% block scripts %}
+<script type="text/javascript" src="{% static 'js/stock_news.js' %}"></script>
+{% endblock scripts %}

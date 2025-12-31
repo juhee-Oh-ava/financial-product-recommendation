@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 fw-bold">금융 상품 조회</h2>
+
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+            <a class="nav-link" :class="{ active: currentTab === 'deposit' }" href="#" @click.prevent="currentTab = 'deposit'">
+                정기예금
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" :class="{ active: currentTab === 'saving' }" href="#" @click.prevent="currentTab = 'saving'">
+                적금
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" :class="{ active: currentTab === 'annuity' }" href="#" @click.prevent="currentTab = 'annuity'">
+                연금저축
+            </a>
+        </li>
+    </ul>
+
+    <div v-if="loading" class="text-center w-100 mt-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2 text-muted">상품 정보를 불러오는 중입니다...</p>
+    </div>
+
+    <div v-else v-cloak>
+        
+        <div v-if="currentTab === 'deposit'" class="row row-cols-1 row-cols-md-3 g-4">
+            <div class="col" v-for="product in depositProducts" :key="'dep-' + product.id">
+                <div class="card h-100 shadow-sm border-0 bg-light-subtle">
+                    <div class="card-body">
+                        <span class="badge bg-success mb-2">예금</span>
+                        <span class="badge border text-dark mb-2">[[ product.kor_co_nm ]]</span>
+                        <h5 class="card-title fw-bold">[[ product.fin_prdt_nm ]]</h5>
+                        <p class="card-text text-muted small mt-2">
+                            [[ product.etc_note ? (product.etc_note.length > 60 ? product.etc_note.substring(0, 60) + '...' : product.etc_note) : '특이사항 없음' ]]
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0 pb-3">
+                        <a :href="'/finances/products/' + product.id + '/'" class="btn btn-outline-success w-100">상세보기</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="currentTab === 'saving'" class="row row-cols-1 row-cols-md-3 g-4">
+            <div class="col" v-for="product in savingProducts" :key="'sav-' + product.id">
+                <div class="card h-100 shadow-sm border-0 bg-light-subtle">
+                    <div class="card-body">
+                        <span class="badge bg-primary mb-2">적금</span>
+                        <span class="badge border text-dark mb-2">[[ product.kor_co_nm ]]</span>
+                        <h5 class="card-title fw-bold">[[ product.fin_prdt_nm ]]</h5>
+                        <p class="card-text text-muted small mt-2">
+                            [[ product.etc_note ? (product.etc_note.length > 60 ? product.etc_note.substring(0, 60) + '...' : product.etc_note) : '특이사항 없음' ]]
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0 pb-3">
+                        <a :href="'/finances/products/' + product.id + '/'" class="btn btn-outline-primary w-100">상세보기</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="currentTab === 'annuity'" class="row row-cols-1 row-cols-md-3 g-4">
+             <div class="col" v-for="product in annuityProducts" :key="'ann-' + product.id">
+                <div class="card h-100 shadow-sm border-0 bg-light-subtle">
+                    <div class="card-body">
+                        <span class="badge bg-warning text-dark mb-2">연금</span>
+                        <span class="badge border text-dark mb-2">[[ product.kor_co_nm ]]</span>
+                        <h5 class="card-title fw-bold">[[ product.fin_prdt_nm ]]</h5>
+                        <p class="card-text text-muted small mt-2">
+                            유형: [[ product.pnsn_kind_nm || product.prdt_type_nm || '정보 없음' ]]
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0 pb-3">
+                        <a :href="'/finances/products/' + product.id + '/'" class="btn btn-outline-warning w-100">상세보기</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+<script>
+const app = new Vue({
+    el: '#app',
+    delimiters: ['[[', ']]'],
+    data: {
+        loading: false,
+        currentTab: 'deposit', // 기본 탭: 예금
+        depositProducts: [],
+        savingProducts: [],
+        annuityProducts: []
+    },
+    watch: {
+        // 탭이 바뀔 때마다 해당 데이터 가져오기
+        currentTab: function(newTab) {
+            this.fetchData(newTab);
+        }
+    },
+    methods: {
+        fetchData: function(tab) {
+            // 이미 데이터가 있으면 다시 요청하지 않음 (캐싱)
+            if (tab === 'deposit' && this.depositProducts.length > 0) return;
+            if (tab === 'saving' && this.savingProducts.length > 0) return;
+            if (tab === 'annuity' && this.annuityProducts.length > 0) return;
+
+            this.loading = true;
+            let url = '';
+
+            // 탭에 따른 API 주소 설정 (urls.py와 일치해야 함)
+            if (tab === 'deposit') {
+                url = '/finances/api/deposit-products/'; 
+            } else if (tab === 'saving') {
+                url = '/finances/api/saving-products/';
+            } else if (tab === 'annuity') {
+                url = '/finances/api/annuity-products/';
+            }
+
+            axios.get(url)
+                .then(response => {
+                    if (tab === 'deposit') this.depositProducts = response.data;
+                    else if (tab === 'saving') this.savingProducts = response.data;
+                    else if (tab === 'annuity') this.annuityProducts = response.data;
+                    this.loading = false;
+                })
+                .catch(error => {
+                    console.error('데이터 로드 실패:', error);
+                    this.loading = false;
+                });
+        }
+    },
+    mounted: function() {
+        // 처음 로드 시 예금 데이터 가져오기
+        this.fetchData('deposit');
+    }
+});
+</script>
+{% endblock scripts %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %} 
+
+{% block content %}
+<div class="container mt-5">
+  <h1 class="fs-2 p-3 mb-1">메인 페이지</h1>
+  
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title">
+        환영합니다, 
+        {% if user.is_authenticated %}
+          {{ user.username }}님!
+        {% else %}
+          방문자님!
+        {% endif %}
+      </h5>
+      <hr>
+
+      <p class="card-text fs-4 text-primary">[[ message ]]</p>
+      
+      <button class="btn btn-success" @click="updateMessage">
+        Vue 연결 확인 (클릭)
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+<script>
+  const app = new Vue({
+    el: '#app',           
+    delimiters: ['[[', ']]'], 
+    data: {
+      message: '여기는 Vue가 제어하는 메시지 영역입니다.'
+    },
+    methods: {
+      updateMessage: function() {
+        this.message = '축하합니다! Vue.js가 성공적으로 연결되었습니다. 🎉';
+      }
+    }
+  });
+</script>
+{% endblock scripts %}

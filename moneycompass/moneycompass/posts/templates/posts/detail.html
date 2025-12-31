@@ -1,0 +1,19 @@
+{% extends 'base.html' %} {% block content %}
+<h1 class="fs-2 p-3 mb-1">게시판 페이지</h1>
+<div class="container">
+  <h1>Detail</h1>
+  <h2>{{ post.pk }} 번째 글</h2>
+  <hr>
+  <p>제목: {{ post.title }}</p>
+  <p>내용: {{ post.content }}</p>
+  <p>작성일: {{ post.created_at }}</p>
+  <p>수정일: {{ post.updated_at }}</p>
+  <hr>
+  <a href="{% url 'posts:update' post.pk %}">수정하기</a><br>
+  <form action="{% url 'posts:delete' post.pk %}" method="POST">
+    {% csrf_token %}
+    <input type="submit" value="삭제하기">
+  </form>
+  <a href="{% url 'posts:index' %}">[메인 페이지로]</a>
+</div>
+{% endblock %}

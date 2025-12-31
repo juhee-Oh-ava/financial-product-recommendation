@@ -1,0 +1,31 @@
+{% extends 'base.html' %} {% block content %}
+<h1 class="fs-2 p-3 mb-1">게시판 페이지</h1>
+<div class="container">
+  {% if request.user.is_authenticated  %}
+    <form action="{% url 'accounts:logout' %}" method="POST">
+      {% csrf_token %}
+      <input type="submit" value="Logout">
+    </form>
+    <a href="{% url 'accounts:update' %}">회원정보수정</a>
+    <form action="{% url 'accounts:delete' %}" method="POST">
+      {% csrf_token %}
+      <input type="submit" value="회원탈퇴">
+    </form>
+    <a href="{% url 'posts:create' %}">CREATE</a>
+  {% else %}
+    <a href="{% url 'accounts:login' %}">Login</a>
+    <a href="{% url 'accounts:signup' %}">회원가입</a>
+  {% endif %}
+  <hr>
+  {% for post in posts %}
+    <div>
+      <p>글 번호: {{ post.pk }}</p>
+      <p>
+        글 제목: <a href="{% url 'posts:detail' post.pk %}">{{ post.title }}</a>
+      </p>
+      <p>글 내용: {{ post.content }}</p>
+    </div>
+    <hr>
+  {% endfor %}
+</div>
+{% endblock %}

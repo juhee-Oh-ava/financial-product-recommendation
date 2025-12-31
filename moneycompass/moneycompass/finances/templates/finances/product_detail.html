@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">예금 상품 상세 조회</h2>
+    <div id="product-container" class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="text-center w-100 mt-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p>상품 정보를 불러오는 중입니다...</p>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+<script src="{% static 'js/product_detail.js' %}"></script>
+{% endblock scripts %}

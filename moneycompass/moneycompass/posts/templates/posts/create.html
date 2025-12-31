@@ -1,0 +1,15 @@
+{% extends 'base.html' %} {% block content %}
+<h1 class="fs-2 p-3 mb-1">게시판 페이지</h1>
+<div class="container">
+  <h1>CREATE</h1>
+  <form action="{% url 'posts:create' %}" method="POST">
+    {% csrf_token %}
+    {{ form }}
+    <input type="submit">
+  </form>
+  
+  <hr>
+
+  <a href="">[back]</a>
+</div>
+{% endblock %}

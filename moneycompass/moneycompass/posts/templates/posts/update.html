@@ -1,0 +1,13 @@
+{% extends 'base.html' %} {% block content %}
+<h1 class="fs-2 p-3 mb-1">게시판 페이지</h1>
+<div class="container">
+  <h1>Update</h1>
+  <form action="{% url 'posts:update' post.pk %}" method="POST">
+    {% csrf_token %}
+    {{ form }}
+    <input type="submit">
+  </form>
+  <hr>
+  <a href="{% url 'posts:detail' post.pk %}">[메인 페이지로]</a>
+</div>
+{% endblock %}

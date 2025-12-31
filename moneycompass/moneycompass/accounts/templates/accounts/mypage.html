@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>마이페이지</h2>
+
+<section>
+    <h3>기본 정보</h3>
+    <ul>
+        <li><strong>아이디:</strong> {{ user.username }}</li>
+        <li><strong>이메일:</strong> {{ user.email }}</li>
+        <li><strong>이름:</strong> {{ user.first_name }}</li>
+        <li><strong>성:</strong> {{ user.last_name }}</li>
+    </ul>
+</section>
+
+<section>
+    <h3>계정 정보</h3>
+    <ul>
+        <li><strong>가입일:</strong> {{ user.date_joined }}</li>
+        <li><strong>마지막 로그인:</strong> {{ user.last_login }}</li>
+        <li><strong>계정 상태:</strong>
+            {% if user.is_active %}
+                활성화
+            {% else %}
+                비활성화
+            {% endif %}
+        </li>
+    </ul>
+</section>
+
+<section>
+    <h3>보안</h3>
+    <a href="{% url 'accounts:password' %}">
+        비밀번호 변경
+    </a>
+</section>
+
+    </form>
+    <a href="{% url 'accounts:update' %}">회원정보수정</a>
+    <form action="{% url 'accounts:delete' %}" method="POST">
+      {% csrf_token %}
+      <input type="submit" value="회원탈퇴">
+    </form>
+
+{% endblock %}
